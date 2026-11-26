@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible LensLink problem
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: LensLink version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version and Android model / version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected / actual result
+      description: Include connection type, resolution, codec and FPS if relevant. Do not post device serials, private IP addresses, credentials, personal images or audio.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostic details (optional)
+      description: Review logs locally and remove personal data before sharing.

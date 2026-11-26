@@ -1,0 +1,434 @@
+--- a/server/src/main/java/com/genymobile/scrcpy/Options.java
++++ b/server/src/main/java/com/genymobile/scrcpy/Options.java
+@@ -46,6 +46,14 @@
+     private CameraFacing cameraFacing;
+     private CameraAspectRatio cameraAspectRatio;
+     private float cameraZoom = 1;
++    private int lenslinkIso;
++    private long lenslinkExposureUs;
++    private float lenslinkFocus = -1;
++    private int lenslinkAwb = -1;
++    public int getLenslinkIso() {return lenslinkIso;}
++    public long getLenslinkExposureUs() {return lenslinkExposureUs;}
++    public float getLenslinkFocus() {return lenslinkFocus;}
++    public int getLenslinkAwb() {return lenslinkAwb;}
+     private int cameraFps;
+     private boolean cameraHighSpeed;
+     private boolean cameraTorch;
+@@ -507,6 +515,20 @@
+                         options.cameraAspectRatio = parseCameraAspectRatio(value);
+                     }
+                     break;
++                case "lenslink_session":
++                    break; // ownership marker for scoped stale-session cleanup
++                case "lenslink_iso":
++                    options.lenslinkIso = Integer.parseInt(value);
++                    break;
++                case "lenslink_exposure_us":
++                    options.lenslinkExposureUs = Long.parseLong(value);
++                    break;
++                case "lenslink_focus":
++                    options.lenslinkFocus = Float.parseFloat(value);
++                    break;
++                case "lenslink_awb":
++                    options.lenslinkAwb = Integer.parseInt(value);
++                    break;
+                 case "camera_zoom":
+                     if (!value.isEmpty()) {
+                         options.cameraZoom = Float.parseFloat(value);
+--- a/server/src/main/java/com/genymobile/scrcpy/util/LogUtils.java
++++ b/server/src/main/java/com/genymobile/scrcpy/util/LogUtils.java
+@@ -186,6 +186,7 @@
+                         }
+                     }
+ 
++                    appendManualCapabilities(builder, characteristics, null, null);
+                     builder.append(')');
+ 
+                     if (includeSizes) {
+@@ -196,7 +197,7 @@
+                             builder.append("\n        (none)");
+                         } else {
+                             for (android.util.Size size : sizes) {
+-                                builder.append("\n        - ").append(size.getWidth()).append('x').append(size.getHeight());
++                                appendRegularSize(builder, configs, size);
+                             }
+                         }
+ 
+@@ -213,10 +214,132 @@
+                     }
+                 }
+             }
++            if (Build.VERSION.SDK_INT >= 28) {
++                for (String parent : cameraIds) {
++                    try {
++                        CameraCharacteristics logical = cameraManager.getCameraCharacteristics(parent);
++                        for (String physical : new TreeSet<>(logical.getPhysicalCameraIds())) {
++                            if (java.util.Arrays.asList(cameraIds).contains(physical)) {
++                                continue;
++                            }
++                            try {
++                                appendPhysicalCamera(builder, cameraManager, parent, physical, includeSizes);
++                            } catch (CameraAccessException | RuntimeException e) {
++                                Ln.w("Could not enumerate physical camera " + parent + ":" + physical, e);
++                            }
++                        }
++                    } catch (CameraAccessException | RuntimeException e) {
++                        Ln.w("Could not enumerate logical camera " + parent, e);
++                    }
++                }
++            }
+         } catch (CameraAccessException e) {
+             builder.append("\n    (access denied)");
+         }
+         return builder.toString();
++    }
++
++    // LensLink: report per-size PRIVATE encoder duration, not a global FPS guess.
++    private static void appendManualCapabilities(StringBuilder b, CameraCharacteristics c, java.util.List<android.hardware.camera2.CaptureRequest.Key<?>> physicalKeys, CameraCharacteristics logical){
++        Range<Integer> iso=c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE);
++        Range<Long> exposure=c.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE);
++        int[] ae=c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES);
++        java.util.List<android.hardware.camera2.CaptureRequest.Key<?>> keys=new java.util.ArrayList<>(c.getAvailableCaptureRequestKeys());
++        if(physicalKeys!=null)keys.retainAll(physicalKeys);
++        if(logical!=null){
++            keys.retainAll(logical.getAvailableCaptureRequestKeys());
++            iso=intersection(iso,logical.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE));
++            exposure=intersection(exposure,logical.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE));
++            int[] parentAe=logical.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES);
++            if(parentAe==null||!java.util.Arrays.stream(parentAe).anyMatch(x->x==0))ae=null;
++        }
++        if(iso!=null&&exposure!=null&&ae!=null&&java.util.Arrays.stream(ae).anyMatch(x->x==0)
++            &&keys.contains(android.hardware.camera2.CaptureRequest.CONTROL_AE_MODE)
++            &&keys.contains(android.hardware.camera2.CaptureRequest.SENSOR_SENSITIVITY)
++            &&keys.contains(android.hardware.camera2.CaptureRequest.SENSOR_EXPOSURE_TIME)){
++            b.append(", iso=[").append(iso.getLower()).append(",").append(iso.getUpper()).append("]");
++            b.append(", exposure-us=[").append((exposure.getLower()+999)/1000).append(",").append(exposure.getUpper()/1000).append("]");
++        }
++        Float focus=c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
++        int[] af=c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
++        if(logical!=null){
++            Float parentFocus=logical.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
++            if(parentFocus==null||focus==null)focus=null;else focus=Math.min(focus,parentFocus);
++            int[] parentAf=logical.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
++            if(parentAf==null||!java.util.Arrays.stream(parentAf).anyMatch(x->x==0))af=null;
++        }
++        if(focus!=null&&focus>0&&af!=null&&java.util.Arrays.stream(af).anyMatch(x->x==0)&&keys.contains(android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE)&&keys.contains(android.hardware.camera2.CaptureRequest.LENS_FOCUS_DISTANCE)){
++            b.append(", focus-max=[").append(focus).append("]");
++        }
++        int[] awb=c.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES);
++        if(awb!=null&&keys.contains(android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE)){
++            b.append(", awb={");
++            boolean first=true;
++            int[] parentAwb=logical==null?awb:logical.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES);
++            for(int m:awb)if(m>=1&&m<=8&&parentAwb!=null&&java.util.Arrays.stream(parentAwb).anyMatch(x->x==m)){if(!first)b.append(",");first=false;b.append(m);}
++            b.append("}");
++        }
++    }
++
++    private static <T extends Comparable<? super T>> Range<T> intersection(Range<T> a,Range<T> b){
++        if(a==null||b==null)return null;
++        try{return a.intersect(b);}catch(IllegalArgumentException e){return null;}
++    }
++    private static void appendRegularSize(StringBuilder builder, StreamConfigurationMap configs, android.util.Size size) {
++        builder.append("\n        - ").append(size.getWidth()).append('x').append(size.getHeight());
++        try {
++            long ns = configs.getOutputMinFrameDuration(MediaCodec.class, size);
++            if (ns > 0) {
++                int limit = (int) Math.min(240, 1001000000L / ns);
++                builder.append(" (max-fps=").append(limit).append(')');
++            }
++        } catch (RuntimeException e) {
++            Ln.w("Could not read encoder duration for " + size, e);
++        }
++    }
++
++    private static void appendPhysicalCamera(StringBuilder builder, CameraManager manager, String parent, String physical, boolean includeSizes)
++            throws CameraAccessException {
++        CameraCharacteristics c = manager.getCameraCharacteristics(physical);
++        StreamConfigurationMap configs = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
++        if (!isCameraBackwardCompatible(c) || configs == null) {
++            return;
++        }
++        android.util.Size[] sizes = configs.getOutputSizes(MediaCodec.class);
++        Rect active = c.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
++        Integer facing = c.get(CameraCharacteristics.LENS_FACING);
++        Range<Integer>[] ranges = c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
++        Range<Integer>[] parentRanges = manager.getCameraCharacteristics(parent).get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
++        if (sizes == null || sizes.length == 0 || active == null || facing == null || ranges == null || parentRanges == null) {
++            return;
++        }
++        SortedSet<Integer> fixed = new TreeSet<>();
++        for (Range<Integer> r : ranges) {
++            if (r.getLower().equals(r.getUpper()) && java.util.Arrays.asList(parentRanges).contains(r)) {
++                fixed.add(r.getUpper());
++            }
++        }
++        if (fixed.isEmpty()) {
++            return;
++        }
++        builder.append("\n    --camera-id=").append(parent).append(':').append(physical)
++                .append("    (").append(getCameraFacingName(facing)).append(", ").append(active.width()).append('x').append(active.height())
++                .append(", fps={");
++        boolean first = true;
++        for (Integer f : fixed) {
++            if (!first) builder.append(", ");
++            builder.append(f);
++            first = false;
++        }
++        builder.append("}, zoom-range=[1, 1]");
++        java.util.List<android.hardware.camera2.CaptureRequest.Key<?>> allowed=manager.getCameraCharacteristics(parent).getAvailablePhysicalCameraRequestKeys();
++        if(allowed!=null)appendManualCapabilities(builder,c,allowed,manager.getCameraCharacteristics(parent));
++        builder.append(')');
++        if (includeSizes) {
++            for (android.util.Size size : sizes) {
++                appendRegularSize(builder, configs, size);
++            }
++        }
+     }
+ 
+     private static String getFormattedUniqueSet(Range<Integer>[] ranges) {
+--- a/server/src/main/java/com/genymobile/scrcpy/video/CameraCapture.java
++++ b/server/src/main/java/com/genymobile/scrcpy/video/CameraCapture.java
+@@ -25,6 +25,7 @@
+ import android.hardware.camera2.CameraManager;
+ import android.hardware.camera2.CaptureFailure;
+ import android.hardware.camera2.CaptureRequest;
++import android.hardware.camera2.TotalCaptureResult;
+ import android.hardware.camera2.params.OutputConfiguration;
+ import android.hardware.camera2.params.SessionConfiguration;
+ import android.hardware.camera2.params.StreamConfigurationMap;
+@@ -57,6 +58,14 @@
+     private static final float ZOOM_FACTOR = 1 + 1 / 16f;
+ 
+     private final String explicitCameraId;
++    private final int manualIso;
++    private final long manualExposureUs;
++    private final float manualFocus;
++    private final int manualAwb;
++    // LensLink extension: "logical:physical" is an explicit physical stream.
++    private final String physicalCameraId;
++    private String lastPhysicalResult;
++    private int manualResultCount;
+     private final CameraFacing cameraFacing;
+     private final Size explicitSize;
+     private final CameraAspectRatio aspectRatio;
+@@ -91,7 +100,14 @@
+     private CameraCaptureSession currentSession;
+ 
+     public CameraCapture(Options options) {
+-        this.explicitCameraId = options.getCameraId();
++        manualIso=options.getLenslinkIso();
++        manualExposureUs=options.getLenslinkExposureUs();
++        manualFocus=options.getLenslinkFocus();
++        manualAwb=options.getLenslinkAwb();
++        String requested = options.getCameraId();
++        int separator = requested == null ? -1 : requested.indexOf(':');
++        this.explicitCameraId = separator >= 0 ? requested.substring(0, separator) : requested;
++        this.physicalCameraId = separator >= 0 ? requested.substring(separator + 1) : null;
+         this.cameraFacing = options.getCameraFacing();
+         this.explicitSize = options.getCameraSize();
+         this.aspectRatio = options.getCameraAspectRatio();
+@@ -120,6 +136,19 @@
+                 throw new ConfigurationException("No matching camera found");
+             }
+ 
++            if (physicalCameraId != null) {
++                CameraCharacteristics logical = ServiceManager.getCameraManager().getCameraCharacteristics(cameraId);
++                if (!logical.getPhysicalCameraIds().contains(physicalCameraId)) {
++                    throw new ConfigurationException("Physical camera is not a member of logical camera " + cameraId);
++                }
++                if (highSpeed) {
++                    throw new ConfigurationException("High-speed physical streams are not supported by this experimental mode");
++                }
++                if (zoom != 1f || initialTorch) {
++                    throw new ConfigurationException("Physical probe requires unit zoom and torch off");
++                }
++                Ln.i("LensLink requested physical camera " + physicalCameraId + " through logical " + cameraId);
++            }
+             Ln.i("Using camera '" + cameraId + "'");
+             cameraDevice = openCamera(cameraId);
+         } catch (CameraAccessException | InterruptedException e) {
+@@ -131,7 +160,21 @@
+     public void prepare() throws IOException {
+         try {
+             int maxSize = videoConstraints.getMaxSize();
+-            captureSize = selectSize(cameraId, explicitSize, maxSize, aspectRatio, highSpeed);
++            String characteristicsId = physicalCameraId == null ? cameraId : physicalCameraId;
++            if (physicalCameraId != null && explicitSize != null) {
++                CameraCharacteristics c = ServiceManager.getCameraManager().getCameraCharacteristics(characteristicsId);
++                StreamConfigurationMap m = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
++                android.util.Size requested = new android.util.Size(explicitSize.getWidth(), explicitSize.getHeight());
++                android.util.Size[] sizes = m == null ? null : m.getOutputSizes(MediaCodec.class);
++                if (sizes == null || !Arrays.asList(sizes).contains(requested)) {
++                    throw new IOException("Requested physical camera size is not advertised: " + requested);
++                }
++                long duration = m.getOutputMinFrameDuration(MediaCodec.class, requested);
++                if (fps > 0 && duration > 0 && duration * fps > 1001000000L) {
++                    throw new IOException("Requested physical camera frame rate exceeds advertised minimum duration");
++                }
++            }
++            captureSize = selectSize(characteristicsId, explicitSize, maxSize, aspectRatio, highSpeed);
+             if (captureSize == null) {
+                 throw new IOException("Could not select camera size");
+             }
+@@ -291,6 +334,9 @@
+ 
+         Surface captureSurface = surface;
+         OutputConfiguration outputConfig = new OutputConfiguration(captureSurface);
++        if (physicalCameraId != null) {
++            outputConfig.setPhysicalCameraId(physicalCameraId);
++        }
+         List<OutputConfiguration> outputs = Collections.singletonList(outputConfig);
+         int sessionType = highSpeed ? SessionConfiguration.SESSION_HIGH_SPEED : SessionConfiguration.SESSION_REGULAR;
+         SessionConfiguration sessionConfig = new SessionConfiguration(sessionType, outputs, cameraExecutor, new CameraCaptureSession.StateCallback() {
+@@ -311,7 +357,9 @@
+                 }
+ 
+                 try {
+-                    requestBuilder = cameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_RECORD);
++                    requestBuilder = physicalCameraId != null && hasManualControls()
++                            ? cameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_RECORD, Collections.singleton(physicalCameraId))
++                            : cameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_RECORD);
+                     requestBuilder.addTarget(captureSurface);
+ 
+                     if (fps > 0) {
+@@ -327,6 +375,7 @@
+                         requestBuilder.set(CaptureRequest.CONTROL_ZOOM_RATIO, zoom);
+                     }
+ 
++                    applyManualControls(requestBuilder);
+                     CaptureRequest request = requestBuilder.build();
+                     setRepeatingRequest(session, request);
+                     currentSession = session;
+@@ -441,12 +490,110 @@
+         }
+     }
+ 
++    private boolean hasManualControls() {
++        return manualIso>0 || manualExposureUs>0 || manualFocus>=0 || manualAwb>=0;
++    }
++    private <T> void setManual(CaptureRequest.Builder builder, CaptureRequest.Key<T> key, T value) {
++        if (physicalCameraId != null) { builder.setPhysicalCameraKey(key, value, physicalCameraId); builder.set(key,value); }
++        else builder.set(key,value);
++    }
+     @TargetApi(AndroidVersions.API_31_ANDROID_12)
++    private void applyManualControls(CaptureRequest.Builder b) throws CameraAccessException {
++        if (manualIso==0 && manualExposureUs==0 && manualFocus<0 && manualAwb<0) return;
++        if (highSpeed) {
++            Ln.w("LensLink manual controls unavailable in high-speed mode");
++            return;
++        }
++        CameraCharacteristics logical=ServiceManager.getCameraManager().getCameraCharacteristics(cameraId);
++        CameraCharacteristics c=physicalCameraId==null?logical:ServiceManager.getCameraManager().getCameraCharacteristics(physicalCameraId);
++        int[] ae=c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES);
++        Range<Integer> iso=c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE);
++        Range<Long> exposure=c.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE);
++        if(physicalCameraId!=null){
++            iso=intersection(iso,logical.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE));
++            exposure=intersection(exposure,logical.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE));
++            int[] parentAe=logical.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES);
++            if(parentAe==null||!containsMode(parentAe,CaptureRequest.CONTROL_AE_MODE_OFF))ae=null;
++        }
++        List<CaptureRequest.Key<?>> keys=new java.util.ArrayList<>(c.getAvailableCaptureRequestKeys());
++        if(physicalCameraId!=null) {
++            List<CaptureRequest.Key<?>> allowed=logical.getAvailablePhysicalCameraRequestKeys();
++            if(allowed==null)return;
++            keys.retainAll(allowed);
++            keys.retainAll(logical.getAvailableCaptureRequestKeys());
++        }
++        if(manualIso>0 && manualExposureUs>0 && manualExposureUs<=1000000 && iso!=null && exposure!=null &&
++                ae!=null && containsMode(ae,CaptureRequest.CONTROL_AE_MODE_OFF) &&
++                keys.contains(CaptureRequest.CONTROL_AE_MODE) && keys.contains(CaptureRequest.SENSOR_SENSITIVITY) && keys.contains(CaptureRequest.SENSOR_EXPOSURE_TIME)){
++            long ns=manualExposureUs*1000L;
++            long max=fps>0?1000000000L/fps:1000000000L/30;
++            if(iso.contains(manualIso)&&exposure.contains(ns)&&ns<=max){
++                setManual(b,CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_OFF);
++                setManual(b,CaptureRequest.SENSOR_SENSITIVITY,manualIso);
++                setManual(b,CaptureRequest.SENSOR_EXPOSURE_TIME,ns);
++                if(keys.contains(CaptureRequest.SENSOR_FRAME_DURATION)) setManual(b,CaptureRequest.SENSOR_FRAME_DURATION,max);
++                Ln.i("LensLink manual exposure requested: ISO "+manualIso+", "+manualExposureUs+" us");
++            } else Ln.w("LensLink manual exposure outside selected camera or FPS range; using AE");
++        }
++        Float minFocus=c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
++        int[] af=c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
++        if(physicalCameraId!=null){
++            Float parentFocus=logical.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
++            if(parentFocus==null||minFocus==null)minFocus=null;else minFocus=Math.min(minFocus,parentFocus);
++            int[] parentAf=logical.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
++            if(parentAf==null||!containsMode(parentAf,CaptureRequest.CONTROL_AF_MODE_OFF))af=null;
++        }
++        if(manualFocus>=0 && minFocus!=null && manualFocus<=minFocus && minFocus>0 &&
++                af!=null && containsMode(af,CaptureRequest.CONTROL_AF_MODE_OFF) && keys.contains(CaptureRequest.CONTROL_AF_MODE) && keys.contains(CaptureRequest.LENS_FOCUS_DISTANCE)){
++            setManual(b,CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_OFF);
++            setManual(b,CaptureRequest.LENS_FOCUS_DISTANCE,manualFocus);
++            Ln.i("LensLink manual focus requested: "+manualFocus+" diopters");
++        }
++        int[] awb=c.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES);
++        int[] parentAwb=logical.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES);
++        if(manualAwb>=1 && awb!=null && containsMode(awb,manualAwb) && keys.contains(CaptureRequest.CONTROL_AWB_MODE)
++                && parentAwb!=null && containsMode(parentAwb,manualAwb)){
++            setManual(b,CaptureRequest.CONTROL_AWB_MODE,manualAwb);
++            Ln.i("LensLink white balance mode requested: "+manualAwb);
++        }
++    }
++
++    private static <T extends Comparable<? super T>> Range<T> intersection(Range<T> a,Range<T> b){
++        if(a==null||b==null)return null;
++        try{return a.intersect(b);}catch(IllegalArgumentException e){return null;}
++    }
++    private static boolean containsMode(int[] modes,int desired){
++        for(int mode:modes) if(mode==desired)return true;
++        return false;
++    }
++
+     private void setRepeatingRequest(CameraCaptureSession session, CaptureRequest request) throws CameraAccessException {
+         CameraCaptureSession.CaptureCallback callback = new CameraCaptureSession.CaptureCallback() {
+             @Override
+             public void onCaptureStarted(CameraCaptureSession session, CaptureRequest request, long timestamp, long frameNumber) {
+                 // Called for each frame captured, do nothing
++            }
++
++            @Override
++            public void onCaptureCompleted(CameraCaptureSession session, CaptureRequest request, TotalCaptureResult result) {
++                if(hasManualControls() && (manualResultCount==0 || manualResultCount==30 || manualResultCount==60)){
++                    android.hardware.camera2.CaptureResult measured=physicalCameraId==null?result:result.getPhysicalCameraResults().get(physicalCameraId);
++                    if(measured!=null){
++
++                        Ln.i("LensLink camera result "+(physicalCameraId==null?cameraId:cameraId+":"+physicalCameraId)+": ISO="+measured.get(android.hardware.camera2.CaptureResult.SENSOR_SENSITIVITY)
++                            +" exposureNs="+measured.get(android.hardware.camera2.CaptureResult.SENSOR_EXPOSURE_TIME)
++                            +" focus="+measured.get(android.hardware.camera2.CaptureResult.LENS_FOCUS_DISTANCE)
++                            +" awb="+measured.get(android.hardware.camera2.CaptureResult.CONTROL_AWB_MODE));
++                    }
++                }
++                if(hasManualControls() && manualResultCount < 61) manualResultCount++;
++                if (physicalCameraId != null) {
++                    String ids = result.getPhysicalCameraResults().keySet().toString();
++                    if (!ids.equals(lastPhysicalResult)) {
++                        lastPhysicalResult = ids;
++                        Ln.i("LensLink physical capture result IDs: " + ids);
++                    }
++                }
+             }
+ 
+             @Override
+@@ -470,6 +617,9 @@
+     }
+ 
+     public void setTorchEnabled(boolean enabled) {
++        if (physicalCameraId != null) {
++            return;
++        }
+         cameraHandler.post(() -> {
+             assertCameraThread();
+             if (currentSession != null && requestBuilder != null) {
+@@ -487,6 +637,9 @@
+ 
+     @TargetApi(AndroidVersions.API_30_ANDROID_11)
+     private void zoom(boolean in) {
++        if (physicalCameraId != null) {
++            return;
++        }
+         cameraHandler.post(() -> {
+             assertCameraThread();
+             if (currentSession != null && requestBuilder != null) {

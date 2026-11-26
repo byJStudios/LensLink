@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.jstudios.lenslink" android:versionCode="4" android:versionName="0.1.0">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+  <application android:label="LensLink" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true">
+    <!-- ADB shell/system only. Ordinary third-party apps cannot spoof session status. -->
+    <receiver android:name=".MainActivity$SessionReceiver" android:exported="true" android:permission="android.permission.DUMP"/>
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

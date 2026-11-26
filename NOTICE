@@ -1,0 +1,11 @@
+LensLink by JStudios
+Copyright 2026 JStudios (LensLink modifications).
+
+This product includes a modified distribution of Plugcam 0.2.2 (Apache-2.0)
+and a modified scrcpy 4.1 camera server (Apache-2.0, Genymobile and Romain Vimont).
+The DirectShow virtual camera is derived from Softcam (MIT, copyright 2020 tshino).
+The native virtual camera derives from Microsoft's Windows-Camera sample (MIT).
+Original license and copyright notices are retained in the source files and
+THIRD_PARTY_NOTICES.md. See LICENSE, vcam/LICENSE, mf/LICENSE and
+docs/lenslink-server for the server source patch and provenance.
+VB-CABLE is an independently licensed, optional third-party product; it is not redistributed.

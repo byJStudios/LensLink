@@ -1,0 +1,4 @@
+LensLink modified scrcpy server, Apache-2.0. Upstream scrcpy v4.1 commit 2926c06c5dc3064ae6d8db706f1a98a37cfcf3f0 (https://github.com/Genymobile/scrcpy).
+Changes: explicit physical camera binding, physical enumeration, per-size encoder FPS metadata, capability-aware manual ISO/exposure, focus and white-balance for public and explicit physical camera IDs, LensLink session marker. Physical controls are intersected with logical camera capabilities and applied to both request levels. Tested on S25 Ultra 0:5, 0:6 and 0:7. High-speed manual controls are disabled.
+Apply physical-camera.patch to the pinned source; build with Android SDK 36, Build Tools 36.0.0, JDK 17 using upstream build_without_gradle.sh or local tools/build-physical-server.ps1.
+Bundled binary SHA-256: fca5b5bf08e8840bb1e68d08ff23084e987b4373b8edcde1cb9975f7e4c89fb8

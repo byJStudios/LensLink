@@ -1,0 +1,16 @@
+pub mod adb;
+pub mod audio;
+pub mod companion;
+pub mod app;
+pub mod decode;
+pub mod diag;
+pub mod frame;
+pub mod pipeline;
+pub mod platform;
+pub mod portable;
+pub mod preview;
+pub mod resources;
+pub mod scrcpy;
+pub mod settings;
+pub mod vcam;
+pub mod wifi;
