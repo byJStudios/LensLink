@@ -1,4 +1,4 @@
-# Reference-system validation — 0.1.0 RC
+# Reference-system validation — 0.1.0 stable
 
 Windows 11 x64 (build 26300), Ryzen 7 7800X3D, Radeon RX 9070, Galaxy S25 Ultra / Android 17. Tests use authorized USB or TLS wireless debugging; no personal images or PCM saved.
 
@@ -28,8 +28,8 @@ Windows 11 x64 (build 26300), Ryzen 7 7800X3D, Radeon RX 9070, Galaxy S25 Ultra 
 - Installed shutdown 344 ms; Android camera clients empty; final uninstaller exit 0, registrations removed, prior registrations restored.
 - Earlier alpha9 hardware tests on the same transport/companion code: USB unplug automatically switched to TLS WLAN (29.99 FPS, 299/299 valid); USB replug returned automatically to USB (29.99 FPS, 299/299 valid). Scoped TLS disconnect/reconnect restored the stream. Android Dozing while locked: 30.03 FPS, 299/299 valid. Live companion session status and opt-in app-local brightness 0.02/normal restoration verified.
 - Earlier physical-camera tests on the same pinned server: main, 3x and 5x manual ISO/exposure/focus/WB metadata confirmed; 20 physical-lens/mode combinations verified across the S25 Ultra rear cameras. Device support gates manual controls.
-- Final Android APK version 0.1.0 (versionCode 4), RSA-3072 v3 signature verified, Camera permission only; SHA-256 certificate fingerprint 5cf9455343152d4cb5061c6754a85963f5aad26e10c9a68f078d2af21f775bec. Existing development-signed companion cannot be upgraded in place (Android signature mismatch). Exact final APK runtime test pending clean installation with owner consent. No old app data deleted.
+- Final Android APK version 0.1.0 (versionCode 4), RSA-3072 v3 signature verified, Camera permission only; SHA-256 certificate fingerprint 5cf9455343152d4cb5061c6754a85963f5aad26e10c9a68f078d2af21f775bec. Existing development-signed companion cannot be upgraded in place (Android signature mismatch). Owner-authorized clean installation of the release APK succeeded. The installed package reported versionCode 4/versionName 0.1.0; its explicit idle status receiver returned RESULT_OK, and Windows live-session broadcasts were delivered. The integrated MF stream produced 150/150 valid samples at 29.99 FPS. Stopping the stream left no active Android camera clients; the microphone was off. The prior development app settings were removed with the old app. The exact final companion UI was not visually inspected while the device was locked; the same UI and dimming logic were validated on alpha9/Android alpha3 before the version/signing-only changes.
 
 ## Release boundaries
 
-No absolute end-to-end latency measurement, multi-hour endurance certification or universal device/application compatibility claim. Windows binaries are unsigned; VB-CABLE is separate and not redistributed. The Windows reference-system gate passed; the release remains a candidate pending the final companion installation check.
+No absolute end-to-end latency measurement, multi-hour endurance certification or universal device/application compatibility claim. Windows binaries are unsigned; VB-CABLE is separate and not redistributed. The first stable release is scoped to the documented reference configuration and implemented feature set; broader compatibility and longer endurance testing remain ongoing validation tasks, not universal support guarantees.

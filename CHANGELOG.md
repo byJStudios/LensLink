@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — first release candidate
+## 0.1.0 — first stable release
 
 - Forked Plugcam 0.2.2; independent LensLink identity, virtual camera CLSID, local UI and diagnostics.
 - Pinned modified scrcpy 4.1; physical Camera2 selection, capability-aware manual controls, per-size FPS metadata.
