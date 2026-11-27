@@ -1,10 +1,17 @@
 # LensLink by JStudios
 
+[![Platform: Windows / Android](https://img.shields.io/badge/Platform-Windows%20%2F%20Android-7656b5.svg)](https://jstudios.pages.dev/projects/lenslink/)
+[![Language: Rust / TypeScript / Java](https://img.shields.io/badge/Language-Rust%20%2F%20TypeScript%20%2F%20Java-b85f38.svg)](https://github.com/byJStudios/LensLink)
+[![Framework: Tauri / Svelte](https://img.shields.io/badge/Framework-Tauri%20%2F%20Svelte-16889c.svg)](https://tauri.app/)
+[![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-2869ad.svg)](https://github.com/byJStudios/LensLink/releases/tag/v0.1.0)
+[![Status: Stable](https://img.shields.io/badge/Status-Stable-34841d.svg)](https://jstudios.pages.dev/projects/lenslink/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-356bb4.svg)](LICENSE)
+
 **Your smartphone. Your webcam.**
 
 LensLink turns an authorized Android phone into a local Windows webcam. Built on Plugcam, scrcpy, Softcam and Microsoft's Windows-Camera sample; extended by JStudios with physical lens selection, manual Camera2 controls, HEVC, Media Foundation, microphone routing, diagnostics and an Android companion.
 
-[Deutsch](README.de.md) · [Installation](INSTALL.md) · [Build](BUILD.md) · [Security and privacy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Validation](docs/VALIDATION.md)
+[Website](https://jstudios.pages.dev/projects/lenslink/) · [Downloads](https://github.com/byJStudios/LensLink/releases/tag/v0.1.0) · [Deutsch](README.de.md) · [Installation](INSTALL.md) · [Build](BUILD.md) · [Security and privacy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Validation](docs/VALIDATION.md)
 
 ## Features
 
