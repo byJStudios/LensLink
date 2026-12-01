@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.1.1-rc.1 — MetaClear design alignment (candidate)
+## 0.1.1 — MetaClear design alignment
 
 - Persisted OLED, Dark and Light themes based on MetaClear a608bb69.
 - Native integrated title bar and original animated JStudios LensLink monogram.
 - Refined controls, layouts, diagnostics, dropdowns and accessibility states.
-- No media engine or Android companion changes. Owner acceptance and regression validation required.
+- No media engine or Android companion changes. Final typography and card padding polish after owner review.
 
 ## 0.1.0 — first stable release
 

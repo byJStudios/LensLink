@@ -264,7 +264,7 @@
         disabled={!torchAvailable}
         onchange={(v) => api.setTorch(v)} />
       {#if fixedLens}
-        <p class="quality-hint">{snap.language === "de" ? "Physisches Objektiv fixiert · Zoom in Auto-Modus verfügbar" : "Physical lens locked · zoom available in Auto mode"}</p>
+        <p class="quality-hint bitrate-note">{snap.language === "de" ? "Physisches Objektiv fixiert · Zoom in Auto-Modus verfügbar" : "Physical lens locked · zoom available in Auto mode"}</p>
       {:else}
       <div class="row zoom" class:off={!streaming}>
         <div class="zoom-top">
@@ -650,10 +650,12 @@
     display: grid;
     place-items: center;
   }
-  .manual-range { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px; }
+  .manual-range { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:12px; }
   .manual-range input,.manual-range select { max-width:55%;min-width:0;background:var(--surface-2);color:inherit;border:1px solid var(--border);border-radius:9px;padding:6px 8px; }
   .bitrate-slider input { width: 100%; min-width: 0; accent-color: var(--accent); }
-  .bitrate-note { padding: 0 10px 8px; }
+  .bitrate-note { margin: 0; padding: 0 12px 12px; line-height:1.45; overflow-wrap:anywhere; }
+  .manual-card > .bitrate-note:first-child { padding-top: 12px; padding-bottom: 4px; }
+  .manual-range { min-height: 44px; padding-inline: 12px; box-sizing: border-box; }
   .bitrate-card .preset { white-space: nowrap; }
   .preset {
     min-width: 44px;

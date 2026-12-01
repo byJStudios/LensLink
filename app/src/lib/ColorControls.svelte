@@ -101,7 +101,7 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 44px;
-    padding: 4px 12px;
+    padding: 8px 12px;
     border: 0;
     background: none;
     color: inherit;

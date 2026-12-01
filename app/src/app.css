@@ -100,7 +100,7 @@ svg.lucide {
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding: 4px 8px 4px 12px;
+  padding: 8px 12px;
   box-sizing: border-box;
 }
 .card > .row + .row {
@@ -109,11 +109,14 @@ svg.lucide {
 .row-text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .row-hint {
   font-size: 12px;
+  line-height: 1.45;
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
@@ -274,7 +277,8 @@ option{color:var(--text);background:var(--card-solid);}
 @supports (appearance:base-select){
   select,select::picker(select){appearance:base-select;}
   select::picker(select){background:var(--card-solid);color:var(--text);border:1px solid var(--stroke);border-radius:10px;padding:3px;max-height:min(360px,60vh);overflow-y:auto;box-shadow:0 10px 30px var(--shadow);margin-top:3px;}
-  select option{border-radius:7px;min-height:34px;padding:7px 10px;white-space:normal;}
+  select{align-items:center;line-height:1.4;}
+  select option{box-sizing:border-box;display:flex;align-items:center;border-radius:7px;min-height:36px;padding:8px 10px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;}
   select option:hover,select option:focus-visible{background:var(--control-hover);color:var(--text);}
   select option:checked{background:var(--selection);color:var(--text);}
   select option::checkmark{color:var(--accent);order:1;margin-left:auto;}

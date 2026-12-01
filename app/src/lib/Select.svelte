@@ -32,7 +32,8 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 36px;
+    min-height: 38px;
+    box-sizing: border-box;
     border-radius: 10px;
     border: 1px solid var(--stroke);
     background: var(--control);
@@ -58,10 +59,11 @@
     appearance: none;
     flex: 1;
     min-width: 0;
-    height: 100%;
-    min-height:0;
-    padding:0;
-    padding-inline: 12px 32px;
+    box-sizing: border-box;
+    min-height: 36px;
+    align-self: stretch;
+    padding: 6px 32px 6px 12px;
+    line-height: 1.4;
     border: 0;
     background: transparent;
     color: var(--text);
@@ -69,6 +71,7 @@
     text-overflow: ellipsis;
     cursor: pointer;
     outline: none;
+    border-radius: 9px;
   }
   .lead + select {
     padding-inline-start: 36px;
@@ -83,7 +86,7 @@
     pointer-events: none;
   }
   @supports (appearance:base-select) {
-    select {appearance:base-select;}
+    select {appearance:base-select;display:flex;align-items:center;justify-content:flex-start;}
     select::picker-icon {display:none;}
   }
   .select:has(select:disabled){background:var(--panel);color:var(--text-3);}
