@@ -31,3 +31,10 @@ All ten previously tested capture mode combinations passed. Actual MF output, so
 - Real phone microphone through VB-CABLE: 142560 capture frames, 281168 nonzero samples; helper stopped after disabling. Shutdown 79 ms, no remaining media helpers.
 - Existing Android companion 0.1.0 present and session broadcasts observed in Android history. APK unchanged; companion UI not independently exercised.
 - WLAN and reconnect still pending: wireless debugging disabled and no TLS endpoint advertised. No insecure ADB TCP fallback used. Stable version/installation retained until remaining tests and owner acceptance.
+
+## RC.1 real TLS WLAN regression (2026-12-01, Galaxy S25 Ultra)
+- Paired TLS endpoint and matching physical USB device verified before test. WLAN selected explicitly, with USB still connected.
+- Main camera AVC 1080p30: 540/540 nonuniform samples, 528 changed, 30.00 FPS through all three theme switches and maximize/restore. Camera server and MF bridge PIDs unchanged.
+- Camera stopped, selected TLS transport disconnected and reconnected; restarting the camera yielded 120/120 nonuniform samples, 119 changed, 29.98 FPS. No plaintext ADB fallback.
+- Companion 0.1.0 present. Camera stopped, app exited in 55 ms; no remaining MF/audio helpers. No camera or audio recordings saved.
+- USB and WLAN smoke regression completed. Physical automatic USB/WLAN failover under active streaming has not been repeated on this RC.1 build; the unchanged implementation was validated in the previous stable release. Awaiting owner's visual approval before replacing stable installation or publishing a release.
