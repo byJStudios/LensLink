@@ -5,6 +5,7 @@ pub mod i18n;
 mod report;
 mod tray;
 mod updates;
+mod window_shell;
 
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -79,6 +80,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_state,
+            window_shell::apply_window_theme,
+            window_shell::window_system_menu,
             set_camera,
             update_settings,
             set_torch,

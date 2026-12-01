@@ -115,7 +115,7 @@
     position: relative;
     height: 100%;
     min-height: 0;
-    border-radius: 8px;
+    border-radius: 18px;
     overflow: hidden;
     background: var(--stage);
     outline: 1px solid var(--stage-outline);
@@ -153,7 +153,7 @@
     margin-top: 4px;
     font-size: 16px;
     font-weight: 600;
-    color: #fff;
+    color: var(--text);
     text-wrap: balance;
   }
   .hint {
@@ -197,4 +197,7 @@
     border-radius: 50%;
     background: #f03a2e;
   }
+  .stage:has(canvas:not(.hidden)){background:#000;}
+  .stage .empty{color:var(--stage-text);}
+  .stage .empty :global(svg){color:var(--accent-text);}
 </style>

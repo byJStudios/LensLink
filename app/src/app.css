@@ -1,65 +1,53 @@
-/* Fluent / Windows 11 look: system font, 8px corners, one accent, light and dark like Windows. */
-:root {
-  color-scheme: light dark;
-  --bg: #f3f3f3;
-  --card: rgb(255 255 255 / 0.7);
-  --card-solid: #ffffff;
-  --control: rgb(255 255 255 / 0.7);
-  --control-hover: rgb(249 249 249 / 0.9);
-  --control-pressed: rgb(249 249 249 / 0.5);
-  --stroke: rgb(0 0 0 / 0.08);
-  --divider: rgb(0 0 0 / 0.06);
-  --shadow: rgb(0 0 0 / 0.12);
-  --text: #1a1a1a;
-  --text-2: #5c5c5c;
-  --text-3: #a0a0a0;
-  --accent: #005fb8;
-  --accent-hover: #1a6fc0;
-  --accent-text: #005fb8;
-  --accent-soft: rgb(0 95 184 / 0.12);
-  --on-accent: #ffffff;
-  --ok: #0f7b0f;
-  --ok-soft: rgb(15 123 15 / 0.12);
-  --warn: #9d5d00;
-  --warn-soft: rgb(157 93 0 / 0.12);
-  --error: #c42b1c;
-  --error-soft: rgb(196 43 28 / 0.1);
-  /* The video stage is dark in both themes, like a camera viewfinder. */
-  --stage: #202020;
-  --stage-text: rgb(255 255 255 / 0.72);
-  --stage-outline: oklch(0 0 0 / 0.1);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #202020;
-    --card: rgb(255 255 255 / 0.05);
-    --card-solid: #2d2d2d;
-    --control: rgb(255 255 255 / 0.06);
-    --control-hover: rgb(255 255 255 / 0.09);
-    --control-pressed: rgb(255 255 255 / 0.04);
-    --stroke: rgb(255 255 255 / 0.08);
-    --divider: rgb(255 255 255 / 0.06);
-    --shadow: rgb(0 0 0 / 0.4);
-    --text: #ffffff;
-    --text-2: #c5c5c5;
-    --text-3: #6e6e6e;
-    --accent: #60cdff;
-    --accent-hover: #5ab8e6;
-    --accent-text: #60cdff;
-    --accent-soft: rgb(96 205 255 / 0.14);
-    --on-accent: #000000;
-    --ok: #6ccb5f;
-    --ok-soft: rgb(108 203 95 / 0.14);
-    --warn: #fce100;
-    --warn-soft: rgb(252 225 0 / 0.1);
-    --error: #ff99a4;
-    --error-soft: rgb(255 153 164 / 0.12);
-    --stage: #141414;
-    --stage-outline: oklch(1 0 0 / 0.1);
+/* MetaClear a608bb69: exact runtime theme resources, adapted to CSS. */
+:root,:root[data-theme="oled"] {
+  color-scheme:dark;
+  --bg:#000000;--card:#131317;--panel:#101014;--card-solid:#131317;
+  --control:#1c1c22;--stroke:#303038;--header:#19191e;--alternate:#16161b;
+  --text:#f4f4f6;--muted:#c6c6cf;--text-2:#91919b;--text-3:#91919b;
+  --accent:#aab8ff;--accent-text:#aab8ff;--on-accent:#101018;
+  --selection:#353d60;--accent-soft:#292e46;--ok:#79d16c;--ok-soft:#243b29;
+  --warn:#fce100;--error:#ff99a4;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#18181c;--card:#222227;--panel:#202025;--card-solid:#222227;
+  --control:#2c2c33;--stroke:#41414b;--header:#27272d;--alternate:#25252b;
+  --text:#f4f4f6;--muted:#c6c6cf;--text-2:#a2a2ae;--text-3:#a2a2ae;
+  --accent:#aab8ff;--accent-text:#aab8ff;--on-accent:#101018;
+  --selection:#353d60;--accent-soft:#292e46;--ok:#79d16c;--ok-soft:#243b29;
+  --warn:#fce100;--error:#ff99a4;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f3f3f3;--card:#ffffff;--panel:#fafafc;--card-solid:#ffffff;
+  --control:#f9f9fc;--stroke:#d4d4de;--header:#f1f1f7;--alternate:#f7f7fa;
+  --text:#1a1a1a;--muted:#5c5c65;--text-2:#686872;--text-3:#686872;
+  --accent:#535cca;--accent-text:#535cca;--on-accent:#ffffff;
+  --selection:#dfe2ff;--accent-soft:#e5e7fa;--ok:#0f7b0f;--ok-soft:#e0f2e0;
+  --warn:#9d5d00;--error:#c42b1c;
+}
+:root {
+  --control-hover:color-mix(in srgb,var(--control),var(--text) 7%);
+  --control-pressed:color-mix(in srgb,var(--control),var(--text) 12%);
+  --accent-hover:color-mix(in srgb,var(--accent),var(--text) 14%);
+  --divider:var(--stroke);--shadow:rgb(0 0 0 / .24);
+  --surface-2:var(--control);--border:var(--stroke);
+  --warn-soft:color-mix(in srgb,var(--panel),var(--warn) 12%);
+  --error-soft:color-mix(in srgb,var(--panel),var(--error) 12%);
+  --stage:#101014;--stage-text:#c6c6cf;--stage-outline:#303038;
+}
+:root[data-theme="dark"] {--stage:#202025;--stage-outline:#41414b;}
+:root[data-theme="light"] {--stage:#fafafc;--stage-text:#686872;--stage-outline:#d4d4de;}
+@media(forced-colors:active){
+  :root,:root[data-theme]{
+    --bg:Canvas;--card:Canvas;--panel:Canvas;--card-solid:Canvas;--control:ButtonFace;
+    --stroke:ButtonText;--header:Canvas;--alternate:Canvas;--text:CanvasText;--muted:CanvasText;
+    --text-2:CanvasText;--text-3:GrayText;--accent:Highlight;--accent-text:Highlight;
+    --on-accent:HighlightText;--selection:Highlight;--accent-soft:Canvas;--ok:CanvasText;--ok-soft:Canvas;
+    --warn:CanvasText;--error:CanvasText;--stage:Canvas;--stage-text:CanvasText;--stage-outline:CanvasText;
   }
 }
-
 html,
 body {
   margin: 0;
@@ -72,11 +60,6 @@ body {
   cursor: default;
 }
 
-/* Windows 11: the window paints Mica behind a transparent page. */
-html.mica,
-html.mica body {
-  background: transparent;
-}
 
 button,
 select,
@@ -92,7 +75,7 @@ svg.lucide {
 }
 
 .card {
-  border-radius: 8px;
+  border-radius: 18px;
   background: var(--card);
   border: 1px solid var(--stroke);
 }
@@ -143,7 +126,7 @@ svg.lucide {
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -202,9 +185,9 @@ svg.lucide {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: 12px;
   border: 1px solid var(--stroke);
   background: var(--control);
   color: var(--text);
@@ -229,9 +212,12 @@ svg.lucide {
 .btn.accent:hover:not(:disabled) {
   background: var(--accent-hover);
 }
-.btn:disabled {
-  opacity: 0.55;
-  cursor: default;
+.btn:disabled,.btn.accent:disabled {
+  background:var(--panel);
+  border-color:var(--stroke);
+  color:var(--text-3);
+  opacity:.75;
+  cursor:default;
 }
 /* Semibold labels get the heavier stroke. */
 .btn svg.lucide {
@@ -239,24 +225,26 @@ svg.lucide {
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
 /* Thin overlay-like scrollbar, as in Windows 11 apps. */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 12px;
+  height: 12px;
 }
 ::-webkit-scrollbar-thumb {
   border-radius: 4px;
-  border: 2px solid transparent;
-  background: var(--text-3) padding-box;
+  border: 3px solid transparent;
+  background: color-mix(in srgb,var(--text-2) 55%,transparent) padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-2);
@@ -265,12 +253,36 @@ svg.lucide {
   background: transparent;
 }
 
-/* LensLink: Skolary-inspired OLED, rounded surfaces and frosted diagnostic pill. */
-:root { --accent: #535cca; --accent-hover:#646ed9; --accent-text:#454eb9; --accent-soft:rgb(83 92 202 / 0.13); }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#000; --card:rgb(255 255 255 / .07); --card-solid:#131317; --control:rgb(255 255 255 / .08); --accent:#aab8ff; --accent-hover:#c1cbff; --accent-text:#b9c5ff; --accent-soft:rgb(153 170 255 / .15); --stage:#101014; --text-3:#91919b; }
-  html.mica, html.mica body { background:#000; }
+
+html,body,#app { width:100%;height:100%;overflow:hidden; }
+button,input,select,textarea { accent-color:var(--accent); }
+button:disabled,input:disabled,select:disabled { cursor:default; }
+
+/* Component states are palette-based; no platform-blue focus ring. */
+:root.theme-changing *, :root.theme-changing *::before,:root.theme-changing *::after {transition:none!important;}
+input:not([type="checkbox"]):not([type="range"]),textarea,select {
+  box-sizing:border-box;color:var(--text);background:var(--control);
+  border:1px solid var(--stroke);border-radius:9px;min-height:34px;
+  padding:6px 10px;font:inherit;min-width:0;
 }
-.card { border-radius:18px; }
-.btn { border-radius:18px; }
-.icon-btn { border-radius:14px; }
+input:not([type="checkbox"]):not([type="range"]):hover:not(:disabled),select:hover:not(:disabled),textarea:hover:not(:disabled){border-color:var(--text-2);}
+input:not([type="checkbox"]):not([type="range"]):focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+input::placeholder,textarea::placeholder{color:var(--text-2);opacity:1;}
+input:disabled,select:disabled,textarea:disabled{color:var(--text-3);background:var(--panel);}
+option{color:var(--text);background:var(--card-solid);}
+::selection{background:var(--selection);color:var(--text);}
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select;}
+  select::picker(select){background:var(--card-solid);color:var(--text);border:1px solid var(--stroke);border-radius:10px;padding:3px;max-height:min(360px,60vh);overflow-y:auto;box-shadow:0 10px 30px var(--shadow);margin-top:3px;}
+  select option{border-radius:7px;min-height:34px;padding:7px 10px;white-space:normal;}
+  select option:hover,select option:focus-visible{background:var(--control-hover);color:var(--text);}
+  select option:checked{background:var(--selection);color:var(--text);}
+  select option::checkmark{color:var(--accent);order:1;margin-left:auto;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+}
+@media(forced-colors:active){
+  .btn.accent{background:Highlight;color:HighlightText;border-color:Highlight;}
+  :focus-visible{outline:2px solid Highlight;}
+}

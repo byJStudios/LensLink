@@ -34,7 +34,7 @@
     margin: 0;
     border-radius: 10px;
     border: 1px solid var(--text-2);
-    background: transparent;
+    background: var(--control);
     position: relative;
     cursor: pointer;
     transition-property: background-color, border-color;
@@ -69,7 +69,7 @@
     background: var(--text-3);
   }
   input:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 </style>

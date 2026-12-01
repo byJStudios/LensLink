@@ -1,0 +1,18 @@
+{
+  "source_repository": "byJStudios/jstudios-site",
+  "source_path": "brand/glyphs-extended.json",
+  "source_blob_sha1": "694cce3f1ebcb2d020adafe20766891eeb52a586",
+  "source_file_sha256": "fcfac15694cdf9552fa502916cb2d813f83ada1630e4d64f364a0a9b6597a90f",
+  "source_master_sha256": "ea11b09f0e8603b3667b18176850919bbbc74c1b596d1163528c9370d358acf0",
+  "glyphs": {
+    ">": "M29 14 L10 14 L37 49 L0 85 L20 85 L60 49 Z",
+    "L": "M27.52 0 L45.52 0 L23.44 69 L64.44 69 L59 86 L0 86 Z",
+    "_": "M0 86 L66 86 L71 70 L5 70 Z"
+  },
+  "kerning_v2": {
+    ">L": 54.16,
+    "LL": 65.0,
+    "L_": 70.07,
+    ">_": 37.67
+  }
+}

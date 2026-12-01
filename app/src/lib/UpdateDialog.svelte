@@ -97,7 +97,7 @@
     max-height: min(640px, calc(100vh - 48px));
     padding: 0;
     border: 1px solid var(--stroke);
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--card-solid);
     color: var(--text);
     box-shadow: 0 16px 48px var(--shadow);
@@ -108,7 +108,7 @@
     flex-direction: column;
   }
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.3);
+    background: rgb(0 0 0 / 0.45);
   }
   header {
     display: flex;
@@ -121,7 +121,7 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--accent-soft);
     color: var(--accent-text);
     flex: none;
@@ -208,7 +208,7 @@
     gap: 8px;
     padding: 16px 24px 20px;
     border-top: 1px solid var(--divider);
-    background: var(--bg);
+    background: var(--panel);
   }
   footer .btn {
     min-width: 96px;

@@ -126,7 +126,7 @@
     <div class="badge"><Smartphone size={20} /></div>
     <button class="phone" title={t("phones.title")} onclick={onphones}>
       <span class="phone-text">
-        <span class="name">{snap.device?.name ?? snap.device?.model ?? "Plugcam"}</span>
+        <span class="name">{snap.device?.name ?? snap.device?.model ?? (snap.language==="de"?"Smartphone":"Smartphone")}</span>
         <span class="conn">
           {#if snap.device}
             {#if snap.device.wifi}<Wifi size={14} />{:else}<Usb size={14} />{/if}
@@ -401,7 +401,7 @@
     place-items: center;
     width: 40px;
     height: 40px;
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--accent-soft);
     color: var(--accent-text);
   }
@@ -414,7 +414,7 @@
     margin: -4px 0 -4px -6px;
     padding: 4px 6px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 10px;
     background: none;
     color: var(--text);
     font: inherit;
@@ -472,7 +472,10 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin-top: -4px;
+    padding:12px;
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    background:var(--card);
   }
   .status-text {
     display: flex;
@@ -575,7 +578,7 @@
     align-items: flex-start;
     gap: 8px;
     padding: 8px 4px 8px 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--warn-soft);
     font-size: 13px;
   }
@@ -642,21 +645,21 @@
   .presets .preset {
     min-width: 0;
     width: 100%;
-    padding: 0 3px;
+    padding: 0 2px;
     white-space: nowrap;
     display: grid;
     place-items: center;
   }
   .manual-range { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px; }
-  .manual-range input,.manual-range select { max-width:55%;min-width:0;background:var(--surface-2);color:inherit;border:1px solid var(--border);border-radius:8px;padding:5px; }
-  .bitrate-slider input { width: 100%; min-width: 0; accent-color: var(--accent-text); }
+  .manual-range input,.manual-range select { max-width:55%;min-width:0;background:var(--surface-2);color:inherit;border:1px solid var(--border);border-radius:9px;padding:6px 8px; }
+  .bitrate-slider input { width: 100%; min-width: 0; accent-color: var(--accent); }
   .bitrate-note { padding: 0 10px 8px; }
   .bitrate-card .preset { white-space: nowrap; }
   .preset {
     min-width: 44px;
-    height: 28px;
+    height: 32px;
     padding: 0 10px;
-    border-radius: 14px;
+    border-radius: 10px;
     border: 1px solid var(--stroke);
     background: var(--control);
     color: var(--text);
@@ -668,10 +671,10 @@
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
-  .preset:hover {
+  .preset:hover:not(:disabled) {
     background: var(--control-hover);
   }
-  .preset:active {
+  .preset:active:not(:disabled) {
     scale: 0.96;
   }
   .preset[aria-pressed="true"] {
@@ -686,4 +689,7 @@
     color: var(--text-2);
     text-wrap: pretty;
   }
+  .preset:disabled {background:var(--panel);border-color:var(--stroke);color:var(--text-3);cursor:default;opacity:.7;}
+  .manual-range input:focus-visible,.manual-range select:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+
 </style>

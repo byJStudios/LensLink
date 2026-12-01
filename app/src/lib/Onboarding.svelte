@@ -94,24 +94,30 @@
 <style>
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    height: 100vh;
+    grid-template-columns: minmax(0, 1fr) clamp(310px,35vw,440px);
+    gap:16px;
+    min-height:0;
+    height: 100%;
   }
   .art {
     display: grid;
     place-items: center;
-    margin: 12px 0 12px 12px;
+    margin: 0;
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 18px;
     background: var(--stage);
     outline: 1px solid var(--stage-outline);
     outline-offset: -1px;
     /* The drawing uses the dark theme's colors on the dark stage. */
-    --art-body: #f3f3f3;
-    --art-screen: #2d2d2d;
-    --art-line: rgb(255 255 255 / 0.35);
-    --art-strong: rgb(255 255 255 / 0.85);
-    --art-accent: #60cdff;
+
+
+
+
+    --art-accent: var(--accent);
+    --art-body: var(--muted);
+    --art-screen: var(--control);
+    --art-line: var(--stroke);
+    --art-strong: var(--text);
   }
   .art svg {
     width: min(100%, 480px);
@@ -142,7 +148,7 @@
     fill: var(--art-accent);
   }
   .knob {
-    fill: #000;
+    fill: var(--on-accent);
   }
   .dialog {
     fill: rgb(255 255 255 / 0.1);
@@ -162,6 +168,9 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px 20px 20px;
+    border-radius:18px;
+    border:1px solid var(--stroke);
+    background:var(--panel);
     overflow-y: auto;
   }
   .top {
@@ -231,10 +240,11 @@
   @media (max-width: 719px) {
     .layout {
       grid-template-columns: 1fr;
-      height: auto;
+      height: 100%;
+      overflow-y:auto;
     }
     .art {
-      margin: 12px 12px 0;
+      margin: 0;
       aspect-ratio: 16 / 9;
     }
   }

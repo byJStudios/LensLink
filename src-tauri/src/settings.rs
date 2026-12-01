@@ -13,6 +13,9 @@ use crate::scrcpy::server::{CameraParams, Facing, ManualControls};
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     pub onboarding_done: bool,
+    /// User-selected UI palette, independent of stream settings.
+    #[serde(deserialize_with = "parse_theme")]
+    pub theme: String,
     /// `back` or `front`.
     pub facing: String,
     /// A specific lens; `None` = the phone's default camera for `facing`.
@@ -66,6 +69,11 @@ pub struct Settings {
     pub detailed_log: bool,
 }
 
+fn parse_theme<'de,D:serde::Deserializer<'de>>(d:D)->Result<String,D::Error>{
+    let value=serde_json::Value::deserialize(d)?;
+    Ok(match value.as_str(){Some("dark")=>"dark",Some("light")=>"light",_=>"oled"}.into())
+}
+
 /// A list where entries that do not parse are dropped, rather than the whole settings file.
 fn skip_bad_entries<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
 where
@@ -95,6 +103,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             onboarding_done: false,
+            theme: "oled".into(),
             facing: "back".into(),
             camera_id: None,
             fps: 30,
@@ -152,6 +161,7 @@ impl Settings {
     /// Replaces out-of-range values with defaults.
     pub fn sanitized(mut self) -> Self {
         let d = Settings::default();
+        if !matches!(self.theme.as_str(), "oled" | "dark" | "light") { self.theme=d.theme.clone(); }
         self.manual.iso=self.manual.iso.filter(|v| (1..=1000000).contains(v));
         self.manual.exposure_us=self.manual.exposure_us.filter(|v| (1..=1000000).contains(v));
         if self.manual.iso.is_none() || self.manual.exposure_us.is_none(){self.manual.iso=None;self.manual.exposure_us=None;}
@@ -266,6 +276,22 @@ pub fn default_path() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn theme_migration_preserves_stream_settings(){
+        for (json,expected) in [
+            (r#"{"fps":60,"hevc":true}"#,"oled"),
+            (r#"{"fps":60,"hevc":true,"theme":"dark"}"#,"dark"),
+            (r#"{"fps":60,"hevc":true,"theme":"light"}"#,"light"),
+            (r#"{"fps":60,"hevc":true,"theme":123}"#,"oled"),
+            (r#"{"fps":60,"hevc":true,"theme":"invalid"}"#,"oled"),
+        ]{
+            let s:Settings=serde_json::from_str(json).unwrap();
+            assert_eq!(s.theme,expected);assert_eq!(s.fps,60);assert!(s.hevc);
+            let restored:Settings=serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
+            assert_eq!(restored,s);
+        }
+    }
 
     #[test]
     fn roundtrip_and_partial_files() {

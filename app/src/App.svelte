@@ -7,6 +7,7 @@
   import Controls from "./lib/Controls.svelte";
   import Preview from "./lib/Preview.svelte";
   import Settings from "./lib/Settings.svelte";
+  import WindowShell from "./lib/WindowShell.svelte";
   import Phones from "./lib/Phones.svelte";
   import Onboarding from "./lib/Onboarding.svelte";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
@@ -19,7 +20,6 @@
 
   function apply(s: Snapshot) {
     setLanguage(s.language);
-    document.documentElement.classList.toggle("mica", s.mica);
     if (!snap) firstSnapshot(s);
     snap = s;
   }
@@ -64,13 +64,13 @@
   }
 </script>
 
+<WindowShell theme={snap?.settings.theme ?? "oled"} german={!snap || snap.language === "de"} ready={!!snap} ontheme={(theme)=>api.updateSettings({theme})}>
 {#if snap}
   {#key snap.language}
     {#if screen === "wizard"}
       <Onboarding {snap} ondone={() => (screen = "main")} />
     {:else}
       <main class="layout">
-        <header class="ll-brand"><span class="ll-mark">◉</span><div><strong>LensLink</strong><small>by JStudios</small></div><span class="ll-local">{snap.language === "de" ? "LOKAL" : "LOCAL"}</span></header>
         <div class="video">
           <Preview
             cameraOn={snap.cameraOn}
@@ -78,7 +78,9 @@
             live={snap.fps > 0 ? t("live.fps", { fps: Math.round(snap.fps) }) : t("live")}
             empty={emptyStage(snap)}
             waiting={waitingStage(snap)} />
-          <div class="ll-stats" aria-label="Live diagnostics">
+          <section class="diagnostics card" aria-label={snap.language==="de"?"Live-Diagnose":"Live diagnostics"}>
+            <div class="diagnostic-header"><h2>{snap.language==="de"?"Live-Diagnose":"Live diagnostics"}</h2><span class:live={snap.cameraOn&&snap.status?.kind==="streaming"}><i></i>{snap.cameraOn&&snap.status?.kind==="streaming"?(snap.language==="de"?"Aktiv":"Active"):(snap.language==="de"?"Bereit":"Ready")}</span></div>
+          <div class="ll-stats">
             <div><small>FPS</small><strong>{snap.fps > 0 ? snap.fps.toFixed(1) : "—"}</strong></div>
             <div><small>RX VIDEO</small><strong>{snap.receivedBitrate > 0 ? (snap.receivedBitrate / 1000000).toFixed(1) + " Mb/s" : "—"}</strong></div>
             <div><small>CAPTURE</small><strong>{snap.status?.kind === "streaming" ? snap.status.width + " × " + snap.status.height : "—"}</strong></div>
@@ -89,6 +91,7 @@
             <div><small>DECODER</small><strong>{snap.hardwareDecode == null ? "—" : (snap.settings.hevc ? "H.265 " : "H.264 ") + (snap.hardwareDecode ? "GPU" : "CPU")}</strong></div>
             <div title={snap.language === "de" ? "Akkutemperatur des Smartphones, nicht SoC- oder Sensorwert" : "Phone battery temperature, not SoC or camera sensor temperature"}><small>{snap.language === "de" ? "AKKU-TEMP." : "BATT. TEMP."}</small><strong>{snap.batteryTempC == null ? "—" : snap.batteryTempC.toFixed(1) + " °C"}</strong></div>
           </div>
+          </section>
           <p class="apps">{t("preview.inApps")}</p>
           <p class="ll-credit">Made with ❤️ by Julian Schmitz from JStudios · Based on Plugcam</p>
         </div>
@@ -124,30 +127,37 @@
     {/if}
   {/key}
 {/if}
+</WindowShell>
 
 <style>
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100vh;
+    grid-template-columns: minmax(0, 1fr) clamp(310px,35vw,440px);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-height:0;
+    gap:16px;
   }
-  .ll-brand { grid-column: 1 / -1; display:flex; align-items:center; gap:12px; padding: 14px 20px 4px; }
-  .ll-brand strong { font-size: 21px; display:block; letter-spacing:-.7px; }
-  .ll-brand small { font-size:11px; color:var(--text-2); display:block; }
-  .ll-mark { width:42px; height:42px; display:grid; place-items:center; font-size:25px; border-radius:15px; background:var(--accent-soft); color:var(--accent-text); }
-  .ll-local { margin-left:auto; font-size:10px; letter-spacing:1.6px; color:var(--ok); padding:7px 12px; border-radius:40px; background:var(--ok-soft); }
-  .ll-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid var(--stroke); border-radius:24px; background:var(--card); backdrop-filter:blur(18px); }
-  .ll-stats div { text-align:center; min-width:0; }
-  .ll-stats small { display:block; font-size:9px; color:var(--text-2); letter-spacing:.8px; }
-  .ll-stats strong { font-size:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-  .ll-credit { margin:0; text-align:center; font-size:10px; color:var(--text-2); }
+  .diagnostics { padding:12px 16px; }
+  .diagnostic-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;}
+  .diagnostic-header h2 {margin:0;font-size:14px;font-weight:600;}
+  .diagnostic-header span {display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:12px;}
+  .diagnostic-header i {width:6px;height:6px;border-radius:50%;background:var(--text-2);}
+  .diagnostic-header .live {color:var(--ok);}
+  .diagnostic-header .live i {background:var(--ok);}
+  .ll-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;}
+  .ll-stats div {min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .ll-stats small {font-size:10px;color:var(--text-2);letter-spacing:.35px;overflow-wrap:anywhere;}
+  .ll-stats strong {font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  @media(min-width:1650px){.ll-stats{grid-template-columns:repeat(9,minmax(0,1fr));}}
+  @media(max-height:650px){.diagnostics{padding:10px 12px;}.diagnostic-header{margin-bottom:7px;}.ll-stats{gap:7px 8px;}.ll-stats small{font-size:9px;}}
+  .ll-credit { margin:0; text-align:center; font-size:11px; color:var(--text-2); }
   .video {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     min-height: 0;
-    padding: 12px 0 12px 12px;
+    padding: 0;
   }
   .video > :global(.stage) {
     flex: 1;
@@ -161,7 +171,11 @@
   }
   aside {
     overflow-y: auto;
-    padding: 16px 16px 16px 20px;
+    padding: 16px 16px 18px;
+    min-width:0;
+    border:1px solid var(--stroke);
+    background:var(--panel);
+    border-radius:18px;
     scrollbar-gutter: stable;
   }
   /* Narrow window: video on top, controls below. */
@@ -169,10 +183,13 @@
     .layout {
       grid-template-columns: 1fr;
       grid-template-rows:auto;
-      height: auto;
+      height: 100%;
+      overflow-y:auto;
+      overflow-x:hidden;
+      align-content:start;
     }
     .video {
-      padding: 12px 12px 0;
+      padding: 0;
     }
     .video > :global(.stage) {
       flex: none;
@@ -181,7 +198,7 @@
     }
     aside {
       overflow: visible;
-      padding: 16px 12px;
+      padding: 16px;
     }
   }
 </style>

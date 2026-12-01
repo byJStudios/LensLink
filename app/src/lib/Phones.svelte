@@ -303,7 +303,7 @@
     min-height: 48px;
     padding: 4px 8px 4px 12px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 12px;
     background: none;
     color: var(--text);
     font: inherit;
@@ -378,17 +378,17 @@
     color: var(--text-2);
   }
   input {
-    min-height: 32px;
+    min-height: 36px;
     padding: 0 10px;
     border: 1px solid var(--stroke);
-    border-bottom-color: var(--text-3);
-    border-radius: 4px;
+    border-radius: 9px;
     background: var(--control);
     color: var(--text);
   }
   input:focus {
     outline: none;
-    border-bottom: 2px solid var(--accent);
+    border-color: var(--accent);
+    outline:1px solid var(--accent);
   }
   input.code {
     font-size: 18px;

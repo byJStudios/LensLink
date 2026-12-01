@@ -32,8 +32,8 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 32px;
-    border-radius: 6px;
+    height: 36px;
+    border-radius: 10px;
     border: 1px solid var(--stroke);
     background: var(--control);
     color: var(--text-2);
@@ -41,10 +41,11 @@
     transition-duration: 150ms;
   }
   .select:hover {
-    background: var(--control-hover);
+    background: var(--control);
+    border-color:var(--text-2);
   }
   .select:focus-within {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
   .lead {
@@ -58,6 +59,8 @@
     flex: 1;
     min-width: 0;
     height: 100%;
+    min-height:0;
+    padding:0;
     padding-inline: 12px 32px;
     border: 0;
     background: transparent;
@@ -79,4 +82,11 @@
     inset-inline-end: 10px;
     pointer-events: none;
   }
+  @supports (appearance:base-select) {
+    select {appearance:base-select;}
+    select::picker-icon {display:none;}
+  }
+  .select:has(select:disabled){background:var(--panel);color:var(--text-3);}
+  select:disabled{cursor:default;color:var(--text-3);}
+
 </style>

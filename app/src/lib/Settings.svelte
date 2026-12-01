@@ -6,6 +6,7 @@
   import { t, LANGUAGES } from "./i18n";
   import Select from "./Select.svelte";
   import Toggle from "./Toggle.svelte";
+  import Segmented from "./Segmented.svelte";
 
   let {
     snap,
@@ -93,6 +94,12 @@
   </header>
 
   <section class="section">
+    <h2>{snap.language==="de"?"Farbschema":"Appearance"}</h2>
+    <Segmented label={snap.language==="de"?"Farbschema":"Appearance"} value={s.theme}
+      options={[{value:"oled",label:"OLED"},{value:"dark",label:snap.language==="de"?"Dunkel":"Dark"},{value:"light",label:snap.language==="de"?"Hell":"Light"}]}
+      onchange={(theme)=>api.updateSettings({theme})}/>
+  </section>
+  <section class="section">
     <h2>{t("set.language")}</h2>
     <Select
       label={t("set.language")}
@@ -153,7 +160,7 @@
 
   <section class="section">
     <h2>LensLink</h2>
-    <div class="card"><div class="row"><span class="row-text"><span>v0.1.0</span><span class="row-hint">{snap.language === "de" ? "Updates deaktiviert · Lokaler Betrieb" : "Updates disabled · Local operation"}</span></span></div></div>
+    <div class="card"><div class="row"><span class="row-text"><span>v{__APP_VERSION__}</span><span class="row-hint">{snap.language === "de" ? "Updates deaktiviert · Lokaler Betrieb" : "Updates disabled · Local operation"}</span></span></div></div>
   </section>
 
   <section class="section">
@@ -237,7 +244,7 @@
   .link {
     width: 100%;
     border: 0;
-    border-radius: 0 0 7px 7px;
+    border-radius: 0 0 17px 17px;
     background: none;
     color: var(--text);
     font: inherit;

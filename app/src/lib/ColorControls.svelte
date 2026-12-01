@@ -110,9 +110,9 @@
     cursor: pointer;
   }
   .head:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
-    border-radius: 8px;
+    border-radius: 12px;
   }
   .chevron {
     display: grid;
@@ -168,7 +168,7 @@
     margin-top: 4px;
     padding: 0 10px;
     border: 1px solid var(--stroke);
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--control);
     color: var(--text);
     font: inherit;
