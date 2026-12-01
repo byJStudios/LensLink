@@ -9,3 +9,25 @@ B: render/interaction, camera and packaging validation to follow. No claim of re
 - Synthetic 1080p60: Media Foundation 360/360 valid samples at 59.99 FPS; DirectShow x64 294 and x86 293 nonuniform samples; after switching theme, same bridge instance and 240/240 MF valid samples at 59.99 FPS. VB-CABLE endpoint probe passed. This is not a real phone/audio capture test.
 - Isolated NSIS installation: seven key file hashes and all three LensLink camera registrations passed. Installed app controls passed; uninstaller passed and prior registrations and settings restored.
 - Pending: real phone USB/WLAN, microphone, codecs and companion end-to-end regression, owner visual approval; further physical snap/drag, reduced motion and dialog/interaction states are implemented but not all independently exercised. Existing stable release and installation retained. Not approved for stable release or website update.
+
+## RC.1 real USB regression (2026-12-01, Galaxy S25 Ultra)
+All ten previously tested capture mode combinations passed. Actual MF output, source camera ID, size, FPS and codec verified. No camera frames or audio recorded. Short smoke runs, not a repeat of the stable 90-second endurance run.
+
+| Mode | Result |
+| --- | --- |
+| lens0-5-1080p60-hevc | samples=720 nonuniform=720 changed=648 elapsed_ms=12016; steady FPS=59.99 |
+| lens0-5-1080p60-avc | samples=720 nonuniform=720 changed=644 elapsed_ms=12016; steady FPS=59.99 |
+| lens0-7-2160p30-hevc | samples=240 nonuniform=240 changed=232 elapsed_ms=8032; steady FPS=29.99 |
+| lens1-1080p30-avc | samples=120 nonuniform=120 changed=119 elapsed_ms=4000; steady FPS=29.99 |
+| lens0-5-720p24-avc | samples=96 nonuniform=96 changed=95 elapsed_ms=4000; steady FPS=24.03 |
+| lens0-5-720p60-hevc | samples=240 nonuniform=240 changed=216 elapsed_ms=4000; steady FPS=59.99 |
+| lens0-5-1080p24-hevc | samples=96 nonuniform=96 changed=95 elapsed_ms=4000; steady FPS=24.03 |
+| lens0-6-1440p24-hevc | samples=96 nonuniform=96 changed=90 elapsed_ms=4015; steady FPS=24.03 |
+| lens0-7-1440p30-avc | samples=120 nonuniform=120 changed=106 elapsed_ms=4015; steady FPS=29.98 |
+| lens2-2160p24-avc | samples=96 nonuniform=96 changed=90 elapsed_ms=4031; steady FPS=23.94 |
+
+- Live main camera AVC 1080p30: 540/540 nonuniform samples, 539 changed, 30.00 FPS through all three theme switches and maximize/restore; camera server and MF bridge PIDs unchanged.
+- Real DirectShow x64 and x86: 151/151 nonuniform samples each, 150 changed each.
+- Real phone microphone through VB-CABLE: 142560 capture frames, 281168 nonzero samples; helper stopped after disabling. Shutdown 79 ms, no remaining media helpers.
+- Existing Android companion 0.1.0 present and session broadcasts observed in Android history. APK unchanged; companion UI not independently exercised.
+- WLAN and reconnect still pending: wireless debugging disabled and no TLS endpoint advertised. No insecure ADB TCP fallback used. Stable version/installation retained until remaining tests and owner acceptance.
