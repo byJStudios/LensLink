@@ -1,20 +1,28 @@
-# LensLink by JStudios
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/presentation/banner-dark.svg"><img src="docs/presentation/banner-light.svg" alt="LensLink by JStudios" width="900"></picture></p>
 
-[![Platform: Windows / Android](https://img.shields.io/badge/Platform-Windows%20%2F%20Android-7656b5.svg)](https://jstudios.pages.dev/projects/lenslink/)
-[![Language: Rust / TypeScript / Java](https://img.shields.io/badge/Language-Rust%20%2F%20TypeScript%20%2F%20Java-b85f38.svg)](https://github.com/byJStudios/LensLink)
-[![Framework: Tauri / Svelte](https://img.shields.io/badge/Framework-Tauri%20%2F%20Svelte-16889c.svg)](https://tauri.app/)
-[![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-2869ad.svg)](https://github.com/byJStudios/LensLink/releases/latest)
-[![Status: Stable](https://img.shields.io/badge/Status-Stable-34841d.svg)](https://jstudios.pages.dev/projects/lenslink/)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-356bb4.svg)](LICENSE)
+# LensLink
 
-**Dein Smartphone. Deine Webcam.**
+Nutze dein Android-Smartphone als lokale Windows-Webcam – per USB oder verschlüsseltem WLAN.
 
-LensLink verbindet Android-Kameras über autorisiertes USB-Debugging oder verschlüsseltes kabelloses Debugging (TLS) mit Windows. Die Kamera kann über Media Foundation (Windows 11) oder DirectShow in externen Programmen genutzt werden. Die Android-App ist ein optionaler Companion für Status, Temperatur, Kamerafähigkeiten und Display-Einstellungen; die eigentliche Übertragung steuert Windows.
+[Downloads](https://github.com/byJStudios/LensLink/releases/latest) · [Installation](INSTALL.md) · [Projektseite](https://jstudios.pages.dev/projects/lenslink/) · [English](README.md)
 
-Unterstützt werden je nach Camera2-Fähigkeiten 720p bis 4K, 24/30/60 FPS, H.264/H.265, physische Objektive, manuelle ISO-/Belichtungs-/Fokus-/Weißabgleichsteuerung, Zoom, Bitrate, lokale Diagnose und ein optionales Mikrofon über separat installiertes VB-CABLE.
+## Funktionen
 
-Referenzsystem: Windows 11 x64, Galaxy S25 Ultra (Android 17), USB 2.0 und TLS-WLAN. Kameraübertragung ab Android 12 (API 31); der Companion selbst unterstützt API 29+. Andere Geräte und Anwendungen sind nicht pauschal zertifiziert. Die gewählte Bildrate ist die Ziel-/Ausgabefrequenz, nicht zwingend die Anzahl unterschiedlicher Sensorframes. Insbesondere 60 FPS und dunkle Motive können Wiederholungen enthalten. Eine absolute Ende-zu-Ende-Latenz ist nicht gemessen. 4K60 ist kein zugesicherter Modus.
+- Physische Objektive auswählen und Kameraeinstellungen manuell steuern.
+- H.264 / H.265, geräteabhängige Auflösungen und Bildraten.
+- Windows 11 Media Foundation und DirectShow; optionales Smartphone-Mikrofon.
+- Lokale Übertragung, Diagnose und optionaler Android-Companion.
 
-[Projektseite](https://jstudios.pages.dev/projects/lenslink/) · [Downloads](https://github.com/byJStudios/LensLink/releases/latest) · [Installation (DE/EN)](INSTALL.md) · [Build](BUILD.md) · [Datenschutz](SECURITY.md) · [Lizenzhinweise](THIRD_PARTY_NOTICES.md)
+## Vorschau
 
-LensLink erweitert Plugcam, scrcpy, Softcam und das Microsoft Windows-Camera-Sample. Es ist kein vollständig unabhängig entwickeltes Produkt und keine offizielle Samsung-, Microsoft- oder Genymobile-Anwendung.
+<p align="center"><a href="docs/presentation/ll011-hero-full.jpg"><img src="docs/presentation/ll011-hero-crop.jpg" alt="LensLink – Hauptansicht" width="800"></a></p>
+
+<p align="center"><a href="docs/presentation/ll011-lenses-full.jpg"><img src="docs/presentation/ll011-lenses-crop.jpg" alt="LensLink – Objektivwahl" width="800"></a></p>
+
+## Dokumentation & Lizenz
+
+[Technische Details und Referenzsystem](README.de.details.md) · [Build](BUILD.md) · [Datenschutz](SECURITY.md) · [Changelog](CHANGELOG.md) · [Validierung](docs/VALIDATION.md)
+
+[Apache-2.0](LICENSE) · [Drittanbieter-Lizenzen](THIRD_PARTY_NOTICES.md). LensLink baut auf Plugcam, scrcpy, Softcam und Microsoft Windows-Camera Samples auf.
+
+Made with ❤️ by Julian Schmitz from JStudios.
